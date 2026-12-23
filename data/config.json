@@ -1,0 +1,22 @@
+{
+  "login": "eraydmry",
+  "name": "ERAY",
+  "tagline": "I build cinematic browser games and mobile apps",
+  "subline": "Three.js worlds / Flutter apps",
+  "about": [
+    ["661fc44", "shipping Dokuz Can, a 3D stray cat adventure in Istanbul", "Dec 2026"],
+    ["db06605", "released Karasu: Son Vardiya, a first-person sea mystery", "Dec 2026"],
+    ["5ebb01a", "building Lokive, a mobile app made with Flutter", "Nov 2026"],
+    ["96e4579", "made Jujutsu Arena, a fighting game in one HTML file", "Jul 2026"],
+    ["init", "joined GitHub", "Jun 2026"]
+  ],
+  "stack": ["Flutter", "Dart", "Firebase", "JavaScript", "Three.js", "GLSL", "HTML5", "CSS3", "Python", "Git"],
+  "projects": [
+    ["Dokuz-Can-Istanbul", "Explore Istanbul as a stray cat:", "rooftops, weather, fishing, secrets"],
+    ["Karasu-Son-Vardiya", "First-person lighthouse mystery with", "a boat, four islands, three endings"],
+    ["jujutsu-arena", "Kursed Kombat Edition: a browser", "fighting game in a single HTML file"],
+    ["lokive-legal", "Privacy policy and terms pages", "for the Lokive mobile app"]
+  ],
+  "exclude_languages": ["HTML"],
+  "extra_languages": {"Dart": 1118972, "Python": 89498, "GLSL": 18979, "JavaScript": 11387}
+}
