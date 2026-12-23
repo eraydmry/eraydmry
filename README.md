@@ -6,6 +6,8 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/streak-dark.svg"><img src="assets/streak-light.svg" width="100%" alt="Contribution streak"></picture>
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/chess-dark.svg"><img src="assets/chess-light.svg" width="100%" alt="Animated chess replay of the Opera Game, 1858"></picture>
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/city-dark.svg"><img src="assets/city-light.svg" width="100%" alt="Contribution city: every building is a day"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects-dark.svg"><img src="assets/projects-light.svg" width="100%" alt="Projects"></picture>
@@ -22,5 +24,3 @@
 </p>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/pet-dark.svg"><img src="assets/pet-light.svg" width="100%" alt="Code pet that grows with contributions"></picture>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/chess-dark.svg"><img src="assets/chess-light.svg" width="100%" alt="Animated chess replay of the Opera Game, 1858"></picture>
