@@ -1,7 +1,7 @@
-"""Extra profile cards: showcase, contribution city, holo card, code pet, chess replay, ASCII signature."""
-import base64, datetime as dt, urllib.request
+"""Extra profile cards: ASCII signature, contribution city, code pet, chess replay."""
+import datetime as dt
 
-from build import CFG, FONT, LOOP, PORTRAIT, W, at, days_of, esc, heading, sq, streaks, svg, text
+from build import CFG, LOOP, PORTRAIT, W, at, days_of, esc, heading, sq, streaks, svg, text
 
 GOLD, CLAY = "#d4af37", "#c95f35"  # Lokive accents
 GROW = f".g{{transform-box:fill-box;transform-origin:50% 100%;animation:g {LOOP}s ease-out infinite both}}@keyframes g{{0%{{transform:scaleY(0)}}4%,94%{{transform:scaleY(1)}}97%,100%{{transform:scaleY(0)}}}}"
@@ -13,11 +13,6 @@ def skin(t):
                 edge="#2a6145" if dark else "#a9cdb8", night="#0c2a20" if dark else "#d3e8dc")
 
 
-def avatar(u):
-    with urllib.request.urlopen(u["avatarUrl"], timeout=30) as r:
-        return f"data:{r.headers.get_content_type()};base64,{base64.b64encode(r.read()).decode()}"
-
-
 def numbers(u):
     return dict(stars=sum(r["stargazerCount"] for r in u["repositories"]["nodes"]), followers=u["followers"]["totalCount"],
                 repos=u["repositories"]["totalCount"],
@@ -27,25 +22,6 @@ def numbers(u):
 
 def box(x, y, w, h, fill, stroke="none", r=8, extra=""):
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" stroke="{stroke}"{extra}/>'
-
-
-def showcase(t, u, img, langs):
-    s, n = skin(t), numbers(u)
-    out = [heading(t, "showcase", "cat ~/README.md"),
-           f'<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="{s["edge"]}"/><stop offset=".5" stop-color="{s["deep"]}"/><stop offset="1" stop-color="{s["edge"]}"/></linearGradient><clipPath id="c"><circle cx="92" cy="112" r="42"/></clipPath></defs>',
-           box(8, 40, W - 16, 170, "url(#bg)", s["edge"], 14), box(24, 56, W - 48, 138, s["panel"], s["edge"], 10),
-           f'<image href="{img}" x="50" y="70" width="84" height="84" clip-path="url(#c)"/><circle cx="92" cy="112" r="43" fill="none" stroke="{t["acc"]}" stroke-width="2.500"/>',
-           text(156, 86, "@" + CFG["login"], "a h", 13), text(156, 117, "Eray", "f h", 28), text(156, 140, f"{CFG['tagline']} / {CFG['subline']}", "m", 13)]
-    x = 156
-    for i, (name, _) in enumerate(langs[:4]):
-        w = len(name) * 7.4 + 26
-        out.append(at(box(f"{x:.0f}", 154, f"{w:.0f}", 26, s["deep"], s["edge"], 13) + text(x + w / 2, 171, name, "f h", 12, "middle"), .5 + i * .25))
-        x += w + 10
-    out.append(at(text(738, 120, n["contributions"], "a h", 42, "middle") + text(738, 142, "contributions", "m", 12, "middle"), 1.2))
-    for i, (k, lab) in enumerate((("followers", "Followers"), ("repos", "Repositories"), ("stars", "Stars"), ("active", "Active days"))):
-        X = 8 + i * 209.5
-        out.append(at(box(X, 222, 201.5, 52, s["panel"], t["line"], 6) + text(X + 16, 254, n[k], "f h", 20) + text(X + 186, 253, lab, "m", 12, "end"), 1.4 + i * .2))
-    return svg(t, W, 290, f"Eray, {CFG['tagline']}. {n['contributions']} contributions", "".join(out))
 
 
 def city(t, u):
@@ -71,31 +47,6 @@ def city(t, u):
     out += [text(30, 76, "CONTRIBUTION CITY", "a h", 12), text(30, 116, n["contributions"], "f h", 36), text(30, 138, "contributions this year", "m", 12),
             text(30, 350, f"{n['active']} active days", "f h", 13), text(30, 370, f"Busiest day: {top}", "f h", 13), text(30, 390, "@" + CFG["login"], "m", 12)]
     return svg(t, W, 414, f"Contribution city: {n['contributions']} contributions on {n['active']} days", "".join(out), GROW)
-
-
-def holo(t, u, img, langs):
-    s, n = skin(t), numbers(u)
-    stops = "".join(f'<stop offset="{i/4}" stop-color="{c}"/>' for i, c in enumerate(("#4fa873", "#7fe3d0", GOLD, CLAY, "#4fa873")))
-    out = [heading(t, "holo card", "founder edition"),
-           f'<defs><linearGradient id="h" x2="1" y2="1">{stops}</linearGradient><linearGradient id="s"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-           '<clipPath id="k"><rect width="300" height="350" rx="18"/></clipPath><clipPath id="p"><rect x="22" y="58" width="256" height="156" rx="8"/></clipPath></defs>',
-           box(8, 40, W - 16, 410, s["panel"], t["line"], 12),
-           '<g transform="translate(52 66) rotate(1.500 150 175)"><g class="tilt" clip-path="url(#k)">', box(0, 0, 300, 350, "url(#h)", r=18), box(9, 9, 282, 332, "#0e1b15", r=12),
-           f'<text x="22" y="43" font-size="20" font-weight="700" fill="#f0f6fc">Eray</text><text x="278" y="42" font-size="13" font-weight="700" text-anchor="end" fill="{GOLD}">{n["contributions"]} XP</text>',
-           f'<image href="{img}" x="22" y="8" width="256" height="256" preserveAspectRatio="xMidYMid slice" clip-path="url(#p)"/>',
-           f'<text x="22" y="238" font-size="11" fill="#9fc9b1">FOUNDER / {n["repos"]} REPOS / SINCE {u["createdAt"][:4]}</text>']
-    for i, (name, share) in enumerate(langs[:3]):
-        y = 264 + i * 25
-        out.append(sq(22, y - 11, 13, ("#4fa873", GOLD, CLAY)[i], r=3) + f'<text x="44" y="{y}" font-size="14" font-weight="700" fill="#f0f6fc">{esc(name)}</text><text x="278" y="{y}" font-size="13" text-anchor="end" fill="#9fc9b1">{share:.0%} PWR</text>')
-    out.append('<g class="shine"><rect x="-150" y="-80" width="110" height="520" transform="rotate(18)" fill="url(#s)"/></g></g></g>')
-    X = 410
-    out += [text(X, 104, f"COLLECTOR'S EDITION / {dt.date.today().year}", "a h", 12), text(X, 146, "@" + CFG["login"], "f h", 32), text(X, 172, CFG["tagline"], "m", 15)]
-    for i, (k, lab) in enumerate((("stars", "STARS"), ("followers", "FOLLOWERS"), ("contributions", "CONTRIBUTIONS"), ("streak", "DAY STREAK"))):
-        x, y = X + i % 2 * 200, 204 + i // 2 * 98
-        out.append(at(box(x, y, 186, 84, s["deep"], s["edge"], 8) + text(x + 18, y + 42, n[k], "a h", 28) + text(x + 18, y + 66, lab, "m", 11), .6 + i * .3))
-    css = (".shine{animation:sh 7s ease-in-out infinite}@keyframes sh{0%,25%{transform:translateX(0)}75%,100%{transform:translateX(620px)}}"
-           ".tilt{transform-origin:150px 175px;animation:ti 9s ease-in-out infinite}@keyframes ti{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(1.5deg) scale(1.015)}}")
-    return svg(t, W, 460, f"Collector card for {CFG['login']}", "".join(out), css)
 
 
 def pet_state(week_counts, total):
@@ -240,5 +191,5 @@ def signature(t, u, langs):
     return svg(t, W, 460, f"Eray, {CFG['tagline']}, drawn in ASCII", "".join(out))
 
 
-def cards(t, u, img, langs):
-    return {"showcase": showcase(t, u, img, langs), "city": city(t, u), "holo": holo(t, u, img, langs), "pet": pet(t, u, langs), "chess": chess(t), "signature": signature(t, u, langs)}
+def cards(t, u, langs):
+    return {"city": city(t, u), "pet": pet(t, u, langs), "chess": chess(t), "signature": signature(t, u, langs)}

@@ -17,13 +17,9 @@ THEMES = {  # Lokive greens: #4FA873 on dark, #1E3A2F on light
                   lang=["#3b7d59", "#1e3a2f", "#b9b19c", "#7dba96", "#bfdccb"]),
 }
 FONT = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
-GLYPHS = {
-    "A": "01110 10001 10001 11111 10001 10001 10001", "E": "11111 10000 10000 11110 10000 10000 11111",
-    "R": "11110 10001 10001 11110 10100 10010 10001", "Y": "10001 10001 01010 00100 00100 00100 00100",
-}
 esc = html.escape
 
-QUERY = """query($login:String!){user(login:$login){createdAt avatarUrl(size:320) followers{totalCount}
+QUERY = """query($login:String!){user(login:$login){followers{totalCount}
 contributionsCollection{totalCommitContributions restrictedContributionsCount
  contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}
 repositories(privacy:PUBLIC,ownerAffiliations:OWNER,isFork:false,first:100){totalCount
@@ -68,55 +64,6 @@ def svg(t, w, h, label, body, css=""):
 .b{{animation:b {LOOP}s linear infinite both}}@keyframes b{{0%{{opacity:0}}1.5%,94%{{opacity:1}}96%,100%{{opacity:0}}}}
 {css}@media(prefers-reduced-motion:reduce){{*{{animation:none!important}}.n{{opacity:0}}}}</style>
 {body}</svg>'''
-
-
-def hero(t):
-    rnd, out, c = random.Random(7), [], 5.2
-    groups = {}
-    for y, row in enumerate(PORTRAIT):
-        for x, v in enumerate(row):
-            if v != ".":
-                groups.setdefault((int(v), rnd.randrange(12)), []).append(f"M{x*c+8:.1f} {y*c+8:.1f}h4.4v4.4h-4.4z")
-    for (v, g), cells in sorted(groups.items()):
-        out.append(f'<path class="b" style="animation-delay:{g*.14:.2f}s" fill="{t["face"][v]}" d="{"".join(cells)}"/>')
-    # name drawn on a contribution grid that starts as noise
-    name = CFG["name"]
-    cols, rows, p = len(name) * 6 + 3, 9, 17.5
-    ox, oy = W - cols * p - 6, 34
-    lit = {(i * 6 + 2 + gx, gy + 1) for i, ch in enumerate(name)
-           for gy, bits in enumerate(GLYPHS[ch].split()) for gx, b in enumerate(bits) if b == "1"}
-    for x in range(cols):
-        for y in range(rows):
-            X, Y = ox + x * p, oy + y * p
-            if rnd.random() < .6:
-                out.append(sq(X, Y, 15, rnd.choice(t["lv"]), f"n n{rnd.randrange(4)}", rnd.random() * .8, 2))
-            if (x, y) in lit:
-                out.append(sq(X, Y, 15, t["lv"][2] if rnd.random() < .8 else t["acc"], "b", 2.3 + x * .05 + rnd.random() * .25, 2))
-    tx = ox + 2 * p
-    out.append(at(text(tx, 234, CFG["tagline"], "f h", 15), 4))
-    out.append(at(sq(tx, 251, 9, t["acc"]) + text(tx + 18, 260, CFG["subline"], "m", 13), 4.4))
-    css = f".n{{animation:n0 {LOOP}s steps(1) infinite both}}"
-    for i in range(4):
-        k = "".join(f"{q*1.4+.4:.1f}%{{opacity:{[1, .25, .7, 0][(q*(i+1)+i) % 4]}}}" for q in range(7))
-        css += f".n{i}{{animation-name:n{i}}}@keyframes n{i}{{0%{{opacity:0}}{k}10.5%,100%{{opacity:0}}}}"
-    return svg(t, W, 308, f"{name}. {CFG['tagline']}", "".join(out), css)
-
-
-def about(t):
-    rows, out = CFG["about"], [heading(t, "about", "git log --graph")]
-    for i, (sha, msg, when) in enumerate(rows):
-        y, d = 58 + i * 31, .4 + i * .45
-        g = ""
-        if i < len(rows) - 1:
-            g += f'<path d="M20 {y+2}v23" stroke="{t["acc"]}" stroke-width="2"/>'
-        g += (f'<rect x="15" y="{y-9}" width="10" height="10" rx="1.5" fill="{"none" if i == 0 else t["acc"]}" stroke="{t["acc"]}" stroke-width="2"/>')
-        x = 44
-        g += text(x, y, sha, "m"); x += (len(sha) + 1) * 7.85
-        if i == 0:
-            g += text(x, y, "(HEAD -> main)", "a h"); x += 15 * 7.85
-        g += text(x, y, msg, "f h") + text(W - 8, y, when, "m", 12, "end")
-        out.append(at(g, d))
-    return svg(t, W, 58 + len(rows) * 31, "About: " + "; ".join(r[1] for r in rows), "".join(out))
 
 
 def icon(name, t):
@@ -248,13 +195,13 @@ def project(t, u, i):
 def main():
     import extras
     u = fetch()
-    img, langs = extras.avatar(u), languages(u)
+    langs = languages(u)
     (ROOT / "assets").mkdir(exist_ok=True)
     for theme, t in THEMES.items():
-        cards = {"hero": hero(t), "about": about(t), "stack": stack(t), "stats": stats(t, u), "streak": streak(t, u),
+        cards = {"stack": stack(t), "stats": stats(t, u), "streak": streak(t, u),
                  "projects": svg(t, W, 34, "Projects", heading(t, "projects", "gh repo list --public"))}
         cards.update({f"project-{i+1}": project(t, u, i) for i in range(len(CFG["projects"]))})
-        cards.update(extras.cards(t, u, img, langs))
+        cards.update(extras.cards(t, u, langs))
         for n, s in cards.items():
             (ROOT / f"assets/{n}-{theme}.svg").write_text(s)
 
