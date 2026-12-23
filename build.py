@@ -23,7 +23,7 @@ GLYPHS = {
 }
 esc = html.escape
 
-QUERY = """query($login:String!){user(login:$login){followers{totalCount}
+QUERY = """query($login:String!){user(login:$login){createdAt avatarUrl(size:320) followers{totalCount}
 contributionsCollection{totalCommitContributions restrictedContributionsCount
  contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}
 repositories(privacy:PUBLIC,ownerAffiliations:OWNER,isFork:false,first:100){totalCount
@@ -153,6 +153,17 @@ def days_of(u):
     return [(d["date"], d["contributionCount"]) for w in u["contributionsCollection"]["contributionCalendar"]["weeks"] for d in w["contributionDays"]]
 
 
+def languages(u):
+    """Top five languages as (name, share)."""
+    langs = dict(CFG["extra_languages"])
+    for r in u["repositories"]["nodes"]:
+        for e in r["languages"]["edges"]:
+            langs[e["node"]["name"]] = langs.get(e["node"]["name"], 0) + e["size"]
+    ranked = sorted(((k, v) for k, v in langs.items() if k not in CFG["exclude_languages"] and v), key=lambda kv: -kv[1])[:5]
+    total = sum(v for _, v in ranked) or 1
+    return [(k, v / total) for k, v in ranked]
+
+
 def stats(t, u):
     repos, cc = u["repositories"], u["contributionsCollection"]
     vals = [("Commits", cc["totalCommitContributions"] + cc["restrictedContributionsCount"]),
@@ -167,12 +178,7 @@ def stats(t, u):
             if b < blocks:
                 out.append(f'<rect x="{x}" y="{y}" width="58" height="6.500" rx="1" fill="{t["lv"][min(3, 1 + b * 3 // 14)]}" class="b" style="animation-delay:{.4+i*.2+b*.06:.2f}s"/>')
         out.append(at(text(x + 29, 58, f"{v:,}", "f h", 15, "middle"), 1 + i * .2) + text(x + 29, 198, n, "m", 12, "middle"))
-    langs = dict(CFG["extra_languages"])
-    for r in repos["nodes"]:
-        for e in r["languages"]["edges"]:
-            langs[e["node"]["name"]] = langs.get(e["node"]["name"], 0) + e["size"]
-    ranked = sorted(((k, v) for k, v in langs.items() if k not in CFG["exclude_languages"] and v), key=lambda kv: -kv[1])[:5]
-    total = sum(v for _, v in ranked) or 1
+    ranked, total = languages(u), 1
     X = 470
     out.append(heading(t, "languages", "excl. HTML", X))
     cells = []
@@ -240,12 +246,15 @@ def project(t, u, i):
 
 
 def main():
+    import extras
     u = fetch()
+    img, langs = extras.avatar(u), languages(u)
     (ROOT / "assets").mkdir(exist_ok=True)
     for theme, t in THEMES.items():
         cards = {"hero": hero(t), "about": about(t), "stack": stack(t), "stats": stats(t, u), "streak": streak(t, u),
                  "projects": svg(t, W, 34, "Projects", heading(t, "projects", "gh repo list --public"))}
         cards.update({f"project-{i+1}": project(t, u, i) for i in range(len(CFG["projects"]))})
+        cards.update(extras.cards(t, u, img, langs))
         for n, s in cards.items():
             (ROOT / f"assets/{n}-{theme}.svg").write_text(s)
 
